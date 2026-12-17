@@ -7,6 +7,12 @@ export interface AppConfig {
   openrouterApiKey?: string;
   tripoApiKey?: string;
   githubToken?: string;
+  openrouterBaseUrl: string;
+  tripoBaseUrl: string;
+  tripoModel: string;
+  tripoPollMs: number;
+  tripoTimeoutMs: number;
+  scultaCmd: string;
   dataDir: string;
   workspaceDir: string;
 }
@@ -21,6 +27,12 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     openrouterApiKey: opt(env.OPENROUTER_API_KEY),
     tripoApiKey: opt(env.TRIPO_API_KEY),
     githubToken: opt(env.GITHUB_TOKEN),
+    openrouterBaseUrl: opt(env.OPENROUTER_BASE_URL) ?? "https://openrouter.ai/api/v1",
+    tripoBaseUrl: opt(env.TRIPO_BASE_URL) ?? "https://openapi.tripo3d.com/v3",
+    tripoModel: opt(env.TRIPO_MODEL) ?? "v3.1-20260211",
+    tripoPollMs: Number(opt(env.TRIPO_POLL_MS) ?? 3000),
+    tripoTimeoutMs: Number(opt(env.TRIPO_TIMEOUT_MS) ?? 600000),
+    scultaCmd: opt(env.SCULTA_CMD) ?? "sculta",
     dataDir: path.resolve(opt(env.DATA_DIR) ?? "./data"),
     workspaceDir: path.resolve(opt(env.WORKSPACE_DIR) ?? "./workspace"),
   };

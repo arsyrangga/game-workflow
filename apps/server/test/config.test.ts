@@ -16,4 +16,11 @@ describe("loadConfig", () => {
   it("string kosong dianggap tidak dikonfigurasi", () => {
     expect(loadConfig({ LLM_API_KEY: "" }).llmApiKey).toBeUndefined();
   });
+  it("default endpoint penyedia aset dan perintah Sculta", () => {
+    const c = loadConfig({});
+    expect(c.openrouterBaseUrl).toBe("https://openrouter.ai/api/v1");
+    expect(c.tripoBaseUrl).toBe("https://openapi.tripo3d.com/v3");
+    expect(c.scultaCmd).toBe("sculta");
+    expect(c.tripoModel).toBe("v3.1-20260211");
+  });
 });
