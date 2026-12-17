@@ -24,6 +24,18 @@ const SYSTEM = (engine: string) => `Anda adalah game developer senior. Tulis kod
 Aturan: gunakan HANYA path aset yang tercantum pada daftar aset (relatif terhadap root proyek, mis. "assets/hero.webp"); jangan merujuk aset yang tidak ada. Tambahkan efek suara dasar dengan Web Audio API prosedural bila perlu. Kode harus lolos \`tsc --noEmit\` dan \`vite build\`.
 Keluarkan JSON: {"files":[{"path":"src/main.ts","content":"..."}]} berisi berkas lengkap yang dibuat/diubah. Hanya JSON.`;
 
+/** Validasi semua path dulu; tulis hanya bila seluruhnya aman. Mengembalikan path relatif yang ditulis. */
+export function writeFiles(ws: string, files: { path: string; content: string }[]): string[] {
+  const targets = files.map((f) => ({ rel: f.path.replace(/\\/g, "/"), abs: safeWorkspacePath(ws, f.path), content: f.content }));
+  for (const t of targets) {
+    fs.mkdirSync(path.dirname(t.abs), { recursive: true });
+    fs.writeFileSync(t.abs, t.content);
+  }
+  return targets.map((t) => t.rel);
+}
+
+export const FilesOutputSchema = FilesSchema;
+
 export async function generateCode(db: Db, projectId: string, deps: { llm: LlmClient; config: AppConfig }): Promise<{ filesChanged: string[] }> {
   const project = getProject(db, projectId);
   if (!project) throw new PipelineError("not_found", "Proyek tidak ditemukan.");
@@ -40,13 +52,7 @@ export async function generateCode(db: Db, projectId: string, deps: { llm: LlmCl
       `Template src/main.ts saat ini:\n${fs.existsSync(mainFile) ? fs.readFileSync(mainFile, "utf8") : ""}`,
     ].join("\n\n");
     const out = await deps.llm.chatJson("architect", [{ role: "system", content: SYSTEM(project.engine) }, { role: "user", content: user }], FilesSchema);
-    // validasi semua path dulu; tulis hanya bila seluruhnya aman
-    const targets = out.files.map((f) => ({ rel: f.path.replace(/\\/g, "/"), abs: safeWorkspacePath(ws, f.path), content: f.content }));
-    for (const t of targets) {
-      fs.mkdirSync(path.dirname(t.abs), { recursive: true });
-      fs.writeFileSync(t.abs, t.content);
-    }
-    const filesChanged = targets.map((t) => t.rel);
+    const filesChanged = writeFiles(ws, out.files);
     setStageResult(db, projectId, "code", "awaiting_approval", { filesChanged });
     return { filesChanged };
   } catch (e) {
