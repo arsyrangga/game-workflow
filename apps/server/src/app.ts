@@ -6,6 +6,7 @@ import { createLlmClient, type LlmClient } from "./llm/client.js";
 import { settingsRoutes } from "./routes/settings.js";
 import { projectRoutes } from "./routes/projects.js";
 import { costRoutes } from "./routes/cost.js";
+import { prRoutes } from "./routes/pr.js";
 
 export interface AppDeps { llm: LlmClient }
 
@@ -16,5 +17,6 @@ export function buildApp(config: AppConfig, db: Db = openDb(path.join(config.dat
   settingsRoutes(app, config, db);
   projectRoutes(app, db, full);
   costRoutes(app, db);
+  prRoutes(app, config, db, full);
   return app;
 }
