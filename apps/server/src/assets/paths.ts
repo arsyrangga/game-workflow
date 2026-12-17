@@ -29,3 +29,22 @@ export function safeAssetPath(root: string, name: string): string {
   if (rel.startsWith("..") || path.isAbsolute(rel)) throw new InvalidAssetNameError(name);
   return full;
 }
+
+export class InvalidWorkspacePathError extends Error {
+  code = "invalid_workspace_path" as const;
+  constructor(p: string) {
+    super(`invalid_workspace_path: path tidak aman (${JSON.stringify(p)})`);
+  }
+}
+
+/** Path berkas kode di dalam workspace: nama dipertahankan apa adanya (huruf besar/kecil), tetapi tidak boleh keluar dari root. */
+export function safeWorkspacePath(root: string, rel: string): string {
+  const raw = rel.trim();
+  if (!raw || raw.startsWith("/") || raw.startsWith("\\") || /^[a-zA-Z]:/.test(raw)) throw new InvalidWorkspacePathError(rel);
+  const segments = raw.split(/[\\/]+/);
+  if (segments.some((s) => s === ".." || s === "." || s === "" || s === ".git" || s === "node_modules")) throw new InvalidWorkspacePathError(rel);
+  const full = path.join(root, ...segments);
+  const r = path.relative(root, full);
+  if (r.startsWith("..") || path.isAbsolute(r)) throw new InvalidWorkspacePathError(rel);
+  return full;
+}
