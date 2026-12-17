@@ -5,6 +5,7 @@ import { openDb, type Db } from "./db.js";
 import { createLlmClient, type LlmClient } from "./llm/client.js";
 import { settingsRoutes } from "./routes/settings.js";
 import { projectRoutes } from "./routes/projects.js";
+import { costRoutes } from "./routes/cost.js";
 
 export interface AppDeps { llm: LlmClient }
 
@@ -14,5 +15,6 @@ export function buildApp(config: AppConfig, db: Db = openDb(path.join(config.dat
   app.get("/api/health", async () => ({ ok: true }));
   settingsRoutes(app, config, db);
   projectRoutes(app, db, full);
+  costRoutes(app, db);
   return app;
 }
