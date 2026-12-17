@@ -15,7 +15,7 @@ export function initWorkspace(config: AppConfig, project: Pick<Project, "id" | "
   if (fs.existsSync(path.join(ws, ".git"))) return ws;
   fs.mkdirSync(ws, { recursive: true });
   fs.cpSync(path.join(templatesDir, project.engine), ws, { recursive: true });
-  fs.mkdirSync(path.join(ws, "assets"), { recursive: true });
+  fs.mkdirSync(path.join(ws, "public", "assets"), { recursive: true });
   fs.writeFileSync(path.join(ws, ".gitignore"), "node_modules/\ndist/\n");
   execFileSync("git", ["init", "-q"], { cwd: ws });
   return ws;

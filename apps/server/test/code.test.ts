@@ -28,7 +28,7 @@ async function ready(engine: "phaser" | "three") {
   const ws = initWorkspace(config, p);
   const src = path.join(tmp, "hero.png");
   fs.writeFileSync(src, await sharp({ create: { width: 4, height: 4, channels: 4, background: { r: 1, g: 1, b: 1, alpha: 1 } } }).png().toBuffer());
-  await saveAsset(db, path.join(ws, "assets"), p.id, gdd.assets[0]!, { file: src, mime: "image/png", meta: { prompt: "kucing oranye", seed: 7 } }, "seedream");
+  await saveAsset(db, path.join(ws, "public", "assets"), p.id, gdd.assets[0]!, { file: src, mime: "image/png", meta: { prompt: "kucing oranye", seed: 7 } }, "seedream");
   return { db, config, p, ws };
 }
 const llmWith = (files: { path: string; content: string }[], seen?: { messages?: ChatMessage[] }): LlmClient => ({
@@ -43,7 +43,7 @@ describe("initWorkspace", () => {
     expect(pkg.scripts.build).toBeDefined();
     expect(pkg.dependencies[engine === "phaser" ? "phaser" : "three"]).toBeDefined();
     expect(fs.existsSync(path.join(ws, ".git"))).toBe(true);
-    expect(fs.existsSync(path.join(ws, "assets"))).toBe(true);
+    expect(fs.existsSync(path.join(ws, "public", "assets"))).toBe(true);
   });
 });
 
@@ -64,7 +64,7 @@ describe("generateCode", () => {
     expect(fs.readFileSync(path.join(ws, "src/main.ts"), "utf8")).toBe("console.log('hi')");
     expect(JSON.stringify(seen.messages)).toContain("assets/hero.webp");
     const manifest = JSON.parse(fs.readFileSync(path.join(ws, "assets.manifest.json"), "utf8"));
-    expect(manifest.assets[0]).toMatchObject({ id: "hero", file: "assets/hero.webp", provider: "seedream", prompt: "kucing oranye", seed: 7 });
+    expect(manifest.assets[0]).toMatchObject({ id: "hero", file: "assets/hero.webp", path: "public/assets/hero.webp", provider: "seedream", prompt: "kucing oranye", seed: 7 });
     expect(getProject(db, p.id)!.stages.find((s) => s.stage === "code")!.status).toBe("awaiting_approval");
   });
   it("path berbahaya: seluruh keluaran ditolak, tidak ada berkas tertulis, tahap failed", async () => {

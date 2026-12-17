@@ -15,7 +15,7 @@ const FilesSchema = z.object({ files: z.array(z.object({ path: z.string(), conte
 
 export function writeManifest(db: Db, projectId: string, ws: string): void {
   const assets = listAssets(db, projectId).map((a) => ({
-    id: a.specId, kind: a.kind, file: `assets/${a.file}`, provider: a.provider, bytes: a.bytes, ...a.meta,
+    id: a.specId, kind: a.kind, file: `assets/${a.file}`, path: `public/assets/${a.file}`, provider: a.provider, bytes: a.bytes, ...a.meta,
   }));
   fs.writeFileSync(path.join(ws, "assets.manifest.json"), JSON.stringify({ version: 1, assets }, null, 2) + "\n");
 }

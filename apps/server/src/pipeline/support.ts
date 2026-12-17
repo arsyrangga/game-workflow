@@ -6,7 +6,7 @@ import { listAssets } from "../assets/store.js";
 
 export interface ProviderDeps { providers: Record<string, AssetProvider>; config: AppConfig }
 
-export const assetsRoot = (config: AppConfig, projectId: string) => path.join(config.workspaceDir, projectId, "assets");
+export const assetsRoot = (config: AppConfig, projectId: string) => path.join(config.workspaceDir, projectId, "public", "assets");
 export const tmpDir = (config: AppConfig, projectId: string) => path.join(config.dataDir, "tmp", projectId);
 
 export function recordCost(db: Db, projectId: string, assetId: string | null, provider: string, usd: number, note?: string): void {
