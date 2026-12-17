@@ -52,7 +52,7 @@ describe("smoke ujung-ke-ujung (LLM, provider, git, GitHub ditiru)", () => {
 
       // ganti skrip build template dengan no-op agar tes tidak memerlukan jaringan/npm install
       const ws = workspacePath(config, id);
-      fs.writeFileSync(path.join(ws, "package.json"), JSON.stringify({ scripts: { typecheck: "node -e \"0\"", build: "node -e \"0\"" } }));
+      fs.writeFileSync(path.join(ws, "package.json"), JSON.stringify({ scripts: { typecheck: "node -e \"0\"", build: "node -e \"require('fs').mkdirSync('dist',{recursive:true});require('fs').writeFileSync('dist/index.html','x')\"" } }));
       fs.mkdirSync(path.join(ws, "node_modules"), { recursive: true });
       await ok(`${base}/playtest/ready`); await ok(`${base}/stages/playtest/approve`);
       expect(await ok(`${base}/gate`)).toEqual({ ok: true, retries: 0 });

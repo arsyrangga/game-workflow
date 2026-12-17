@@ -21,9 +21,12 @@ async function generateOne(db: Db, projectId: string, spec: AssetSpec, provider:
   if (!impl) throw new Error(`provider "${provider}" tidak tersedia`);
   const anchors = spec.kind.startsWith("model_") ? [] : styleAnchorFiles(db, deps.config, projectId);
   const result = await impl.generate(spec, { styleAnchors: anchors, workDir: tmpDir(deps.config, projectId) });
-  const stored = await saveAsset(db, assetsRoot(deps.config, projectId), projectId, spec, result, provider);
-  recordCost(db, projectId, stored.id, provider, usd);
+  // provider sudah mengembalikan hasil (kredit terpakai): catat biaya sebelum penyimpanan yang dapat gagal
+  recordCost(db, projectId, `${projectId}:${spec.id}`, provider, usd);
+  await saveAsset(db, assetsRoot(deps.config, projectId), projectId, spec, result, provider);
 }
+
+const inFlight = new Set<string>();
 
 /** Eksekusi paralel Asset Manifest. approvedUsd = batas biaya yang disetujui pengguna pada checkpoint. */
 export async function runBatch(db: Db, projectId: string, selection: Selection, deps: ProviderDeps & { approvedUsd: number }): Promise<BatchResult> {
@@ -68,8 +71,17 @@ export async function regenerateAsset(db: Db, projectId: string, specId: string,
   const provider = existing?.provider ?? routeAsset(spec);
   const price = provider === "procedural" ? 0 : getSettings(db).prices[provider];
   if (price === undefined) throw new CostError("unknown_price", `harga untuk provider "${provider}" belum diisi di Pengaturan.`);
-  await generateOne(db, projectId, spec, provider, price, deps);
-  const data = (stage.data ?? { ok: [], failed: [] }) as BatchResult;
+  const key = `${projectId}:${specId}`;
+  if (inFlight.has(key)) throw new PipelineError("stage_locked", `Aset ${specId} sedang diregenerasi.`);
+  inFlight.add(key);
+  try {
+    await generateOne(db, projectId, spec, provider, price, deps);
+  } finally {
+    inFlight.delete(key);
+  }
+  // baca ulang setelah await agar regenerate paralel pada aset lain tidak saling menimpa
+  const fresh = getProject(db, projectId)!.stages.find((s) => s.stage === "assets")!;
+  const data = (fresh.data ?? { ok: [], failed: [] }) as BatchResult;
   setStageResult(db, projectId, "assets", "awaiting_approval", {
     ok: [...new Set([...data.ok, specId])],
     failed: data.failed.filter((f) => f.assetId !== specId),

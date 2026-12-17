@@ -33,8 +33,9 @@ export function createLlmClient(config: AppConfig, db: Db): LlmClient {
 
     let res: Response;
     try {
-      res = await fetch(`${config.llmBaseUrl.replace(/\/$/, "")}/chat/completions`, { method: "POST", headers, body: JSON.stringify(body) });
-    } catch {
+      res = await fetch(`${config.llmBaseUrl.replace(/\/$/, "")}/chat/completions`, { method: "POST", headers, body: JSON.stringify(body), signal: AbortSignal.timeout(config.llmTimeoutMs) });
+    } catch (e) {
+      if ((e as Error).name === "TimeoutError") throw new LlmError("unreachable", `Gateway LLM tidak menjawab dalam batas waktu (${config.llmTimeoutMs} ms).`);
       throw new LlmError("unreachable", `Gateway LLM tidak dapat dihubungi di ${config.llmBaseUrl}. Pastikan 9Router berjalan.`);
     }
     if (res.status === 401 || res.status === 403) throw new LlmError("unauthorized", "Gateway LLM menolak kunci API (periksa LLM_API_KEY).");

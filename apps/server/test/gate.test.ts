@@ -26,7 +26,7 @@ function fixture(scripts: Record<string, string>, files: Record<string, string> 
 
 describe("runBuild", () => {
   it("lolos bila typecheck dan build exit 0", async () => {
-    const ws = fixture({ typecheck: "node -e \"process.exit(0)\"", build: "node -e \"console.log('dibangun')\"" });
+    const ws = fixture({ typecheck: "node -e \"process.exit(0)\"", build: "node -e \"require('fs').mkdirSync('dist',{recursive:true});require('fs').writeFileSync('dist/index.html','x');console.log('dibangun')\"" });
     const r = await runBuild(ws);
     expect(r.ok).toBe(true);
     expect(r.output).toContain("dibangun");
@@ -67,7 +67,7 @@ describe("runGate", () => {
     for (const s of STAGES.slice(1, 6)) { advance(db, p.id); setStageResult(db, p.id, s, "awaiting_approval", {}); approve(db, p.id, s); }
     const ws = initWorkspace(config, p);
     fs.mkdirSync(path.join(ws, "node_modules"), { recursive: true });
-    fs.writeFileSync(path.join(ws, "package.json"), JSON.stringify({ scripts: { typecheck: "node check.cjs", build: "node -e \"0\"" } }));
+    fs.writeFileSync(path.join(ws, "package.json"), JSON.stringify({ scripts: { typecheck: "node check.cjs", build: "node -e \"require('fs').mkdirSync('dist',{recursive:true});require('fs').writeFileSync('dist/index.html','x')\"" } }));
     return { db, config, p, ws };
   }
   const fixer = (ws: string): LlmClient => ({

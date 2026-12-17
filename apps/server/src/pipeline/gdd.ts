@@ -6,12 +6,14 @@ import { beginStage, getProject, setStageResult, PipelineError } from "./machine
 
 /** Membuat id aset berupa slug unik; id/nama berbahaya dari LLM tidak pernah dipakai mentah. */
 export function normalizeGdd(gdd: Gdd): Gdd {
-  const seen = new Map<string, number>();
+  const used = new Set<string>();
   const assets = gdd.assets.map((a) => {
-    const base = slugify(a.id.split(/[\\/]/).pop() ?? "") || slugify(a.name.split(/[\\/]/).pop() ?? "") || "aset";
-    const n = (seen.get(base) ?? 0) + 1;
-    seen.set(base, n);
-    return { ...a, id: n === 1 ? base : `${base}-${n}` };
+    let base = slugify(a.id.split(/[\\/]/).pop() ?? "") || slugify(a.name.split(/[\\/]/).pop() ?? "") || "aset";
+    if (base.startsWith("style-bible")) base = `aset-${base}`;
+    let id = base;
+    for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
+    used.add(id);
+    return { ...a, id };
   });
   return { ...gdd, assets };
 }

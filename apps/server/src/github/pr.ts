@@ -27,6 +27,7 @@ export async function openBootstrapPr(
     throw new PipelineError("stage_locked", "Quality gate belum lolos; PR tidak dibuat.");
   }
   const base = repo.base ?? "main";
+  const branch = `${BOOTSTRAP_BRANCH}-${projectId.slice(0, 8)}`;
   beginStage(db, projectId, "pr");
   try {
     const gdd = project.stages.find((s) => s.stage === "gdd")?.data as { coreLoop?: string } | null;
@@ -38,10 +39,10 @@ export async function openBootstrapPr(
       assets: listAssets(db, projectId).filter((a) => !a.specId.startsWith("style-bible-")),
       costLines,
     });
-    await deps.git.prepareBranch(BOOTSTRAP_BRANCH, base);
+    await deps.git.prepareBranch(branch, base);
     await deps.git.commitAll(`Prototipe awal: ${project.name}`);
-    await deps.git.push(BOOTSTRAP_BRANCH);
-    const pr = await deps.github.createPull({ owner: repo.owner, repo: repo.name, title: `Prototipe awal: ${project.name}`, head: BOOTSTRAP_BRANCH, base, body });
+    await deps.git.push(branch);
+    const pr = await deps.github.createPull({ owner: repo.owner, repo: repo.name, title: `Prototipe awal: ${project.name}`, head: branch, base, body });
     setStageResult(db, projectId, "pr", "approved", { gateOk: true, url: pr.url, number: pr.number });
     return { url: pr.url };
   } catch (e) {

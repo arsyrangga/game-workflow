@@ -37,7 +37,10 @@ Aset game disimpan di `public/assets/` pada workspace (agar ikut ke `dist` saat 
 - Kunci dan token hanya dibaca dari `.env`; API hanya mengembalikan status terkonfigurasi/tidak, tidak pernah nilainya.
 - Token GitHub dikirim ke `git` lewat variabel lingkungan sementara (tidak ditulis ke `.git/config`) dan dihapus dari pesan error.
 - Game dari LLM berjalan di `<iframe sandbox="allow-scripts">` tanpa `allow-same-origin`; pesan error hanya diterima dari jendela iframe itu.
-- Path berkas dari keluaran LLM divalidasi sebelum menulis ke disk; seluruh keluaran ditolak bila ada satu path berbahaya.
+- Path berkas dari keluaran LLM divalidasi sebelum menulis ke disk; seluruh keluaran ditolak bila ada satu path berbahaya. LLM tidak boleh menulis `.github/`, `.gitignore`, `.gitattributes`, `.gitmodules`, `assets.manifest.json`, atau `public/assets/`.
+- `npm install`/`typecheck`/`build` pada game hasil LLM berjalan dengan environment minimal (tanpa kunci API/token server). Kode tetap berjalan di mesin Anda: tinjau PR sebelum menjalankan `npm install` di luar studio, terutama bila `package.json` berubah.
+- API menolak Host selain localhost/127.0.0.1 (tambahkan lewat `ALLOWED_HOSTS`) dan permintaan mutasi lintas-origin. Branch PR bernama `feat/initial-prototype-<8 huruf id proyek>` dan di-push dengan force (hanya milik proyek itu) agar retry setelah PR gagal dapat berhasil.
+- Tahap yang tertinggal `running` saat server mati ditandai `failed` ketika server dijalankan lagi; permintaan ke LLM dibatasi `LLM_TIMEOUT_MS` (default 180000).
 
 ## Batasan dan hal yang belum terverifikasi
 

@@ -100,3 +100,8 @@ export function beginStage(db: Db, projectId: string, stage: StageName): void {
   }
   setStatus(db, projectId, stage, "running", undefined, cur.note);
 }
+
+/** Dipanggil saat server start: tahap yang tertinggal `running` (server mati) ditandai failed agar dapat diulang. */
+export function recoverStuckStages(db: Db): number {
+  return db.prepare("UPDATE stages SET status = 'failed', updated_at = datetime('now') WHERE status = 'running'").run().changes;
+}

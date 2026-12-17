@@ -43,7 +43,8 @@ export function createGit(ws: string, o: GitOptions) {
       return true;
     },
     async push(branch: string): Promise<void> {
-      await git("push", "-q", "origin", `refs/heads/${branch}:refs/heads/${branch}`);
+      // branch milik proyek ini (nama unik per proyek): force aman, dan membuat retry setelah PR gagal bisa berhasil
+      await git("push", "-q", "origin", `+refs/heads/${branch}:refs/heads/${branch}`);
     },
   };
 }

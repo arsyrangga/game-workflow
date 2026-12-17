@@ -36,5 +36,9 @@ export function playRoutes(app: FastifyInstance, config: AppConfig): void {
   };
 
   app.get<{ Params: { id: string } }>("/play/:id/", async (req, reply) => serve(req.params.id, "", reply));
-  app.get<{ Params: { id: string; "*": string } }>("/play/:id/*", async (req, reply) => serve(req.params.id, decodeURIComponent(req.params["*"]), reply));
+  app.get<{ Params: { id: string; "*": string } }>("/play/:id/*", async (req, reply) => {
+    let rel: string;
+    try { rel = decodeURIComponent(req.params["*"]); } catch { return reply.code(400).send({ error: "bad_path" }); }
+    return serve(req.params.id, rel, reply);
+  });
 }

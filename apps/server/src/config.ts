@@ -13,6 +13,8 @@ export interface AppConfig {
   tripoPollMs: number;
   tripoTimeoutMs: number;
   scultaCmd: string;
+  llmTimeoutMs: number;
+  allowedHosts: string[];
   dataDir: string;
   workspaceDir: string;
 }
@@ -33,6 +35,8 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     tripoPollMs: Number(opt(env.TRIPO_POLL_MS) ?? 3000),
     tripoTimeoutMs: Number(opt(env.TRIPO_TIMEOUT_MS) ?? 600000),
     scultaCmd: opt(env.SCULTA_CMD) ?? "sculta",
+    llmTimeoutMs: Number(opt(env.LLM_TIMEOUT_MS) ?? 180000),
+    allowedHosts: (opt(env.ALLOWED_HOSTS) ?? "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean),
     dataDir: path.resolve(opt(env.DATA_DIR) ?? "./data"),
     workspaceDir: path.resolve(opt(env.WORKSPACE_DIR) ?? "./workspace"),
   };

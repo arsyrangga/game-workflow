@@ -43,6 +43,11 @@ export function safeWorkspacePath(root: string, rel: string): string {
   if (!raw || raw.startsWith("/") || raw.startsWith("\\") || /^[a-zA-Z]:/.test(raw)) throw new InvalidWorkspacePathError(rel);
   const segments = raw.split(/[\\/]+/);
   if (segments.some((s) => s === ".." || s === "." || s === "" || s === ".git" || s === "node_modules")) throw new InvalidWorkspacePathError(rel);
+  const lower = segments.map((s) => s.toLowerCase());
+  const managed = lower.some((s) => s === ".github" || s === ".gitmodules" || s === ".gitattributes" || s === ".gitignore")
+    || (lower.length === 1 && lower[0] === "assets.manifest.json")
+    || (lower[0] === "public" && lower[1] === "assets");
+  if (managed) throw new InvalidWorkspacePathError(rel);
   const full = path.join(root, ...segments);
   const r = path.relative(root, full);
   if (r.startsWith("..") || path.isAbsolute(r)) throw new InvalidWorkspacePathError(rel);

@@ -36,7 +36,10 @@ Perbaiki penyebabnya dengan perubahan sekecil mungkin. Keluarkan JSON {"files":[
 export async function autofixStep(db: Db, projectId: string, errors: RuntimeError[], deps: { llm: LlmClient; config: AppConfig }): Promise<{ attempt: number; filesChanged: string[] }> {
   ensureRunning(db, projectId);
   const { data } = readData(db, projectId);
-  if (data.attempts >= MAX_AUTOFIX_ATTEMPTS) throw new AutofixError();
+  if (data.attempts >= MAX_AUTOFIX_ATTEMPTS) {
+    setStageResult(db, projectId, "playtest", "failed", { attempts: data.attempts, lastErrors: errors, fixed: false });
+    throw new AutofixError();
+  }
   const attempt = data.attempts + 1;
   setStageResult(db, projectId, "playtest", "running", { attempts: attempt, lastErrors: errors });
   const project = getProject(db, projectId)!;

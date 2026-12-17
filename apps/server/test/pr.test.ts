@@ -65,8 +65,9 @@ describe("openBootstrapPr", () => {
     recordCost(db, p.id, null, "seedream", 0.02);
     const r = await openBootstrapPr(db, p.id, f, { owner: "o", name: "r" });
     expect(r.url).toBe("https://github.com/o/r/pull/1");
-    expect(f.calls[0]).toBe("prepare feat/initial-prototype main");
-    expect(f.calls.slice(1)).toEqual([expect.stringMatching(/^commit /), "push feat/initial-prototype", "pr feat/initial-prototype->main"]);
+    const branch = `feat/initial-prototype-${p.id.slice(0, 8)}`;
+    expect(f.calls[0]).toBe(`prepare ${branch} main`);
+    expect(f.calls.slice(1)).toEqual([expect.stringMatching(/^commit /), `push ${branch}`, `pr ${branch}->main`]);
     const st = getProject(db, p.id)!.stages.find((s) => s.stage === "pr")!;
     expect([st.status, (st.data as any).url]).toEqual(["approved", "https://github.com/o/r/pull/1"]);
   });
