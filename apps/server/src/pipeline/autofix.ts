@@ -73,3 +73,12 @@ export async function autofix(db: Db, projectId: string, errors: RuntimeError[],
   setStageResult(db, projectId, "playtest", "failed", { attempts, lastErrors: current, fixed: false });
   return { fixed: false, attempts };
 }
+
+/** Pengguna menyatakan game berjalan normal: tahap playtest siap disetujui. */
+export function markPlaytestReady(db: Db, projectId: string): void {
+  if (!getProject(db, projectId)) throw new PipelineError("not_found", "Proyek tidak ditemukan.");
+  const { status, data } = readData(db, projectId);
+  if (status === "awaiting_approval") return;
+  ensureRunning(db, projectId);
+  setStageResult(db, projectId, "playtest", "awaiting_approval", { ...data, lastErrors: [], fixed: true });
+}

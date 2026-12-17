@@ -119,3 +119,19 @@ describe("sandbox playtest", () => {
     void config;
   });
 });
+
+describe("playtest ready", () => {
+  it("menandai playtest siap disetujui hanya setelah kode disetujui; lalu dapat disetujui", async () => {
+    const { app, post, id } = await harness();
+    const early = await post(`/api/projects/${id}/playtest/ready`);
+    expect(early.statusCode).toBe(409);
+    await post(`/api/projects/${id}/gdd/generate`); await post(`/api/projects/${id}/stages/gdd/approve`);
+    await post(`/api/projects/${id}/style-bible`, { n: 1 }); await post(`/api/projects/${id}/stages/style_bible/approve`);
+    await post(`/api/projects/${id}/assets/run`, { selection: {}, approvedUsd: 1 }); await post(`/api/projects/${id}/stages/assets/approve`);
+    await post(`/api/projects/${id}/code/generate`); await post(`/api/projects/${id}/stages/code/approve`);
+    expect((await post(`/api/projects/${id}/playtest/ready`)).statusCode).toBe(200);
+    expect((await post(`/api/projects/${id}/stages/playtest/approve`)).statusCode).toBe(200);
+    const p = (await app.inject({ method: "GET", url: `/api/projects/${id}` })).json();
+    expect(p.stages.find((s: any) => s.stage === "playtest").status).toBe("approved");
+  });
+});

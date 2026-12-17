@@ -13,7 +13,7 @@ import { listAssets } from "../assets/store.js";
 import { generateStyleBible } from "../pipeline/styleBible.js";
 import { regenerateAsset, runBatch } from "../pipeline/batch.js";
 import { generateCode } from "../pipeline/code.js";
-import { AutofixError, autofixStep } from "../pipeline/autofix.js";
+import { AutofixError, autofixStep, markPlaytestReady } from "../pipeline/autofix.js";
 import { PipelineError, getProject } from "../pipeline/machine.js";
 import { assetsRoot } from "../pipeline/support.js";
 import { runBuild } from "../gate/build.js";
@@ -82,6 +82,11 @@ export function workflowRoutes(app: FastifyInstance, config: AppConfig, db: Db, 
 
   app.post<{ Params: { id: string } }>("/api/projects/:id/playtest/autofix-step", wrap(async (req) =>
     autofixStep(db, req.params.id, ErrorsBody.parse(req.body).errors, { llm: deps.llm, config })));
+
+  app.post<{ Params: { id: string } }>("/api/projects/:id/playtest/ready", wrap(async (req) => {
+    markPlaytestReady(db, req.params.id);
+    return { ok: true };
+  }));
 
   app.get<{ Params: { id: string } }>("/api/projects/:id/cost", async (req, reply) => {
     if (!getProject(db, req.params.id)) return reply.code(404).send({ error: "not_found" });
