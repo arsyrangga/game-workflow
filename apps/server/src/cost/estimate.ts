@@ -6,7 +6,7 @@ export interface CostLine { assetId: string; provider: ProviderId; usd: number }
 export interface CostEstimate { lines: CostLine[]; totalUsd: number }
 
 export class CostError extends Error {
-  constructor(public code: "unknown_price" | "invalid_override", message: string) {
+  constructor(public code: "unknown_price" | "invalid_override" | "cost_not_approved", message: string) {
     super(`${code}: ${message}`);
     this.name = "CostError";
   }
