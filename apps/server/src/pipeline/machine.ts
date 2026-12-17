@@ -87,3 +87,16 @@ export function requireApproved(db: Db, projectId: string, stage: StageName): vo
   const s = mustGet(db, projectId).stages.find((x) => x.stage === stage)!;
   if (s.status !== "approved") throw new PipelineError("stage_locked", `Tahap ${stage} belum disetujui.`);
 }
+
+/** Memulai tahap tertentu: tahap sebelumnya harus approved dan tahap ini pending/failed. */
+export function beginStage(db: Db, projectId: string, stage: StageName): void {
+  const p = mustGet(db, projectId);
+  const idx = STAGES.indexOf(stage);
+  const blocker = p.stages.slice(0, idx).find((s) => s.status !== "approved");
+  if (blocker) throw new PipelineError("stage_locked", `Tahap ${blocker.stage} belum disetujui.`);
+  const cur = p.stages[idx]!;
+  if (cur.status === "running" || cur.status === "awaiting_approval" || cur.status === "approved") {
+    throw new PipelineError("stage_locked", `Tahap ${stage} tidak dapat dimulai (status: ${cur.status}).`);
+  }
+  setStatus(db, projectId, stage, "running", undefined, cur.note);
+}
